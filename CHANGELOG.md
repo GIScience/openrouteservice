@@ -29,10 +29,83 @@ Releasing is documented in RELEASE.md
 
 ### Added
 - document `preparation.methods.fastisochrones` in the YAML config docs and example files ([#1751](https://github.com/GIScience/openrouteservice/issues/1751))
+
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+
+## [10.1.1] - 2026-11-18
+
+### Changed
+- custom model conditions no longer accept bitwise and shift operators or unchecked method arguments ([#2494](https://github.com/GIScience/openrouteservice/pull/2494))
+
+### Fixed
+- custom model conditions spanning several lines or containing tabs or unicode escapes ([#2494](https://github.com/GIScience/openrouteservice/pull/2494))
+
+### Security
+- update the distroless base of the slim image, fixing CVE-2026-85091 in zlib ([#2498](https://github.com/GIScience/openrouteservice/pull/2498))
+- fix arbitrary code execution through a custom model condition, GHSA-mg8w-mq9r-f9c6, by updating graphhopper to v4.17.0 ([#2494](https://github.com/GIScience/openrouteservice/pull/2494))
+- update the JVM in the Docker images to Corretto 25.0.5.1.2 ([#2495](https://github.com/GIScience/openrouteservice/pull/2495))
+
+
+## [10.1.0] - 2026-10-13
+
+### Added
+- integration test loading graphs into the slim image from an S3 repository ([#2437](https://github.com/GIScience/openrouteservice/pull/2437))
+
+### Changed
+- migrate countries and borders storage to encoded values ([#2281](https://github.com/GIScience/openrouteservice/pull/2281))
+- update maven-install-plugin and maven-deploy-plugin to the Spring Boot managed versions ([#2439](https://github.com/GIScience/openrouteservice/pull/2439))
+- migrate wheelchair attributes storage to encoded values ([#2284](https://github.com/GIScience/openrouteservice/pull/2284))
+- increase graphVersion to 7 because graphs built with v10.0.1 (graphVersion=6) cannot be loaded ([#2281](https://github.com/GIScience/openrouteservice/pull/2281))
+
+### Removed
+- leftover `okhttp-jvm` dependency ([#2437](https://github.com/GIScience/openrouteservice/pull/2437))
+- JUnit libraries from the ors jar ([#2439](https://github.com/GIScience/openrouteservice/pull/2439))
+
+### Fixed
+- fix failing application start when local graphs have wrong graph version, e.g. after ors upgrade ([#2438](https://github.com/GIScience/openrouteservice/issues/2438))
+- avoid `NullPointerException`s in the PostgreSQL statistics provider when the optional `password` or `port` is not configured: an unset `password` now lets pgjdbc read it from the file named by `PGPASSFILE` (e.g. a mounted Docker/Podman secret), an unset `port` defaults to 5432 ([#2450](https://github.com/GIScience/openrouteservice/pull/2450))
+- slim image failing to download graphs from S3 repositories ([#2437](https://github.com/GIScience/openrouteservice/pull/2437))
+- ors-test-scenarios tests being skipped due to a `logback-classic` version mismatch ([#2437](https://github.com/GIScience/openrouteservice/pull/2437))
+- `integrationTests` Maven profile not selecting any tests ([#2437](https://github.com/GIScience/openrouteservice/pull/2437))
+- integration tests failing to build their builder images ([#2437](https://github.com/GIScience/openrouteservice/pull/2437))
+- ors-benchmark using a different surefire version than the other modules ([#2439](https://github.com/GIScience/openrouteservice/pull/2439))
+- custom models being ignored in round-trip routing ([#2443](https://github.com/GIScience/openrouteservice/pull/2443))
+- inconsistent unit conversion of kerb heights in WheelchairGraphStorageBuilder ([#2444](https://github.com/GIScience/openrouteservice/pull/2444))
+- Jackson 2 modules in the ors jar on mixed versions ([#2452](https://github.com/GIScience/openrouteservice/pull/2452))
+
+### Security
+- update Jackson 3 to 3.1.7 due to [CVE-2026-91776](https://www.cve.org/CVERecord?id=CVE-2026-91776) and [CVE-2026-91777](https://www.cve.org/CVERecord?id=CVE-2026-91777) ([#2452](https://github.com/GIScience/openrouteservice/pull/2452))
+- update golang base image with CVE fixes ([#2453](https://github.com/GIScience/openrouteservice/pull/2453))
+
+## [10.0.1] - 2026-09-23
+
+### Added
+- add workflow steps checking graph compatibility with latest release
+- add documentation of latest v9 version
+
+### Changed
+- replace the MinIO test container with rustfs in the graph repo client tests, matching the production repository backend ([#2427](https://github.com/GIScience/openrouteservice/issues/2427))
+- replace minio dependency with awssdk:s3 ([#2420](https://github.com/GIScience/openrouteservice/issues/2420))
+- increase graphVersion to 6 because graphs built with v9.10.0 (graphVersion=5) cannot be loaded
+- change indentation and numbering in RELEASE.md and add sentence about adding pinned documentation of previous latest release
+
+## [10.0.0] - 2026-09-16
+
+### Added
 - documentation for CSV extra info from graph-build CSV files ([#1974](https://github.com/GIScience/openrouteservice/issues/1974))
 - add SBOM and provenance via docker buildx commands ([#2347](https://github.com/GIScience/openrouteservice/pull/2347))
 - add OCI title/description/documentation labels to base image ([#2364](https://github.com/GIScience/openrouteservice/pull/2364))
 - disable file logging in the slim image so it can run with a read-only root filesystem given a tmpfs at `/tmp` for GeoTools' EPSG cache ([#2367](https://github.com/GIScience/openrouteservice/pull/2367))
+- new optional parameter `ors.engine.preparation_type` (`FOLDER`/`ARCHIVE`) controlling whether `preparation_mode` leaves built graphs extracted or packs them into `.ghz` archives ([#2316](https://github.com/GIScience/openrouteservice/issues/2316))
 
 ### Changed
 - replace Grype with Trivy for CI vulnerability scanning ([#2335](https://github.com/GIScience/openrouteservice/pull/2335))
@@ -44,8 +117,7 @@ Releasing is documented in RELEASE.md
 - bump Java to 25 across build, CI and Docker images ([#2382](https://github.com/GIScience/openrouteservice/pull/2382))
 - base the slim image on distroless Debian 13 ([#2387](https://github.com/GIScience/openrouteservice/pull/2387))
 - update to Spring Boot 4 ([#2393](https://github.com/GIScience/openrouteservice/pull/2393))
-
-### Deprecated
+- updated geotools to version 34.0 and pinned org.eclipse.emf dependencies to individual latest versions ([#2422](https://github.com/GIScience/openrouteservice/pull/2422))
 
 ### Removed
 - WAR/Tomcat packaging support ([#2398](https://github.com/GIScience/openrouteservice/pull/2398))
@@ -58,6 +130,7 @@ Releasing is documented in RELEASE.md
 - correct speed assignment for HGVs and disable acceleration heuristic on motorways/-roads ([#2329](https://github.com/GIScience/openrouteservice/pull/2329))
 - pass branch through to the reusable Docker build workflow so CI actually builds the triggering commit instead of always `main` ([#2340](https://github.com/GIScience/openrouteservice/pull/2340))
 - declare the JAXB and javax.xml.bind dependencies explicitly ([#2388](https://github.com/GIScience/openrouteservice/pull/2388))
+- fix cycling-electric slower than cycling-regular ([#2328](https://github.com/GIScience/openrouteservice/pull/2328))
 
 ### Security
 - assess the two currently unfixable glibc findings of the slim image's distroless base in `openvex.json`: [CVE-2019-1010022](https://www.cve.org/CVERecord?id=CVE-2019-1010022) (disputed upstream, `unimportant` in Debian) and [CVE-2026-5450](https://www.cve.org/CVERecord?id=CVE-2026-5450) (`%mc` scanf overflow, not called from the image, `no-dsa` for Debian 13). Both are non fixed libc6 to update to, so they are documented as `not_affected`.
@@ -69,6 +142,8 @@ Releasing is documented in RELEASE.md
 - update postgresql to 42.7.12 and jline to 4.2.1, add aircompressor dependency to fix [CVE-2025-67721](https://www.cve.org/CVERecord?id=CVE-2025-67721), [CVE-2026-56740](https://www.cve.org/CVERecord?id=CVE-2026-56740), [CVE-2026-56741](https://www.cve.org/CVERecord?id=CVE-2026-56741) and [CVE-2026-54291](https://www.cve.org/CVERecord?id=CVE-2026-54291) ([#2339](https://github.com/GIScience/openrouteservice/pull/2339))
 - update log4j to 2.25.5 due to [CVE-2026-49844](https://www.cve.org/CVERecord?id=CVE-2026-49844)
 - update httpclient5 to 5.6.3 due to [CVE-2026-71290](https://www.cve.org/CVERecord?id=CVE-2026-71290) and [CVE-2026-40542](https://www.cve.org/CVERecord?id=CVE-2026-40542)
+- force update tomcat-embed to 11.0.25 due to GHSA-9xv2-5v5q-p794, GHSA-gcx9-497g-6cp6 and GHSA-h3x4-894j-xpx5 ([#2413](https://github.com/GIScience/openrouteservice/pull/2413))
+- update nanoid to 3.3.19 due to [CVE-2026-67213](https://www.cve.org/CVERecord?id=CVE-2026-67213)
 
 
 ## [9.10.0] - 2026-07-28
@@ -1137,7 +1212,11 @@ are attached to roads. ([Issue #162](https://github.com/GIScience/openrouteservi
 - Consider turn restrictions if optimized=false is passed.
 
 
-[unreleased]: https://github.com/GIScience/openrouteservice/compare/v9.10.0...HEAD
+[unreleased]: https://github.com/GIScience/openrouteservice/compare/v10.1.1...HEAD
+[10.1.1]: https://github.com/GIScience/openrouteservice/compare/v10.1.0...v10.1.1
+[10.1.0]: https://github.com/GIScience/openrouteservice/compare/v10.0.1...v10.1.0
+[10.0.1]: https://github.com/GIScience/openrouteservice/compare/v10.0.0...v10.0.1
+[10.0.0]: https://github.com/GIScience/openrouteservice/compare/v9.10.0...v10.0.0
 [9.10.0]: https://github.com/GIScience/openrouteservice/compare/v9.9.0...v9.10.0
 [9.9.0]: https://github.com/GIScience/openrouteservice/compare/v9.8.0...v9.9.0
 [9.8.0]: https://github.com/GIScience/openrouteservice/compare/v9.7.1...v9.8.0

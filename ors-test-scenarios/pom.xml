@@ -7,15 +7,12 @@
         <relativePath>../pom.xml</relativePath>
         <artifactId>openrouteservice</artifactId>
         <groupId>org.heigit.ors</groupId>
-        <version>9.11.0-SNAPSHOT</version>
+        <version>10.1.1</version>
     </parent>
 
     <artifactId>ors-test-scenarios</artifactId>
 
     <properties>
-        <maven.compiler.source>${java.version}</maven.compiler.source>
-        <maven.compiler.target>${java.version}</maven.compiler.target>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <surefireArgLine></surefireArgLine>
     </properties>
 
@@ -34,7 +31,6 @@
         <dependency>
             <groupId>ch.qos.logback</groupId>
             <artifactId>logback-classic</artifactId>
-            <version>1.6.3</version>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -52,9 +48,25 @@
             <artifactId>junit-jupiter-params</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- Surefire adds engine and launcher on its own; IDE test runners need them on the classpath -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-engine</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.platform</groupId>
+            <artifactId>junit-platform-launcher</artifactId>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>com.fasterxml.jackson.dataformat</groupId>
             <artifactId>jackson-dataformat-yaml</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>s3</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -92,10 +104,11 @@
                                 </goals>
                                 <configuration>
                                     <excludes>
-                                        <exclude>none</exclude>
+                                        <!-- Runs in the Docker image workflow against the built slim image, see the integration tests docs -->
+                                        <exclude>**/SlimImageS3RepoTest*</exclude>
                                     </excludes>
                                     <includes>
-                                        <include>**/integrationtests/**/*Test</include>
+                                        <include>**/integrationtests/**</include>
                                     </includes>
                                 </configuration>
                             </execution>
