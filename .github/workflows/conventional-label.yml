@@ -3,8 +3,10 @@
 
 name: Conventional PR label
 
+# pull_request, not pull_request_target: GitHub blocks pull_request_target on public repositories by default
+# (enforced since 2026-12-02).
 on:
-  pull_request_target:
+  pull_request:
     types: [ opened, edited ]
 
 permissions: {}
@@ -12,6 +14,9 @@ permissions: {}
 jobs:
   add_conventional_release_labels:
     name: Add PR title conventional type to PR labels
+    # With pull_request, PRs from forks only get a read-only token, so labels can only be written on PRs from
+    # branches of this repository. Fork PRs skip the job; it is not a required check.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     # Job-level permissions replace the top-level set rather than adding to it,
     # so contents: read has to be repeated here. Writing labels onto the pull
