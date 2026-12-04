@@ -3,8 +3,10 @@
 
 name: Conventional commit checks
 
+# pull_request, not pull_request_target: GitHub blocks pull_request_target on public repositories by default
+# (enforced since 2026-12-02), and neither check needs secrets or write access.
 on:
-  pull_request_target:
+  pull_request:
     types: [ edited, opened, ready_for_review, review_requested, reopened, closed, synchronize ]
 
 permissions: {}
@@ -24,9 +26,18 @@ jobs:
   conventional_commit_pr_title_check:
     name: Check the PR title against the 'conventional commit styling'
     runs-on: ubuntu-latest
-    permissions:
-      statuses: write
+    permissions: {}
     steps:
-      - uses: aslafy-z/conventional-pr-title-action@v3
+      # Same rule as the former aslafy-z/conventional-pr-title-action: "type(scope)!: subject" with the types
+      # of the conventional-commit-types list. Plain shell, because a commit status (what that action wrote)
+      # cannot be set with the read-only token that pull requests from forks get.
+      - name: Check the PR title
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\(.*\))?!?: .+$'
+          echo "PR title: ${PR_TITLE}"
+          if [[ ! "${PR_TITLE}" =~ ${pattern} ]]; then
+            echo "::error::The PR title does not follow https://www.conventionalcommits.org/en/v1.0.0/#summary. Use 'type(optional scope): subject' with one of the types feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert."
+            exit 1
+          fi
