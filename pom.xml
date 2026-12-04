@@ -55,10 +55,10 @@
         <geotools.version>34.6</geotools.version>
         <!-- not a dependency we pick ourselves: geotools drags EMF in transitively. Pinned only to
              defuse the version ranges in EMF's own POMs - see the dependencyManagement entry below.
-             Keep in sync with geotools ${geotools.version}'s own eclipse.emf.version -->
-        <eclipse-emf.version.common>2.46.0</eclipse-emf.version.common>
-        <eclipse-emf.version.ecore>2.43.0</eclipse-emf.version.ecore>
-        <eclipse-emf.version.xmi>2.41.0</eclipse-emf.version.xmi>
+             Must equal the EMF version in geotools ${geotools.version}'s gt-platform-dependencies BOM
+             (2.15.0 for all three artifacts). Renovate leaves it alone (see renovate.json), so check it
+             whenever geotools.version changes -->
+        <eclipse-emf.version>2.15.0</eclipse-emf.version>
         <!-- ors code is on Jackson 3 except ors-test-scenarios and ors-benchmark, kept on Jackson 2
              as out of scope for the Spring Boot 4 migration. Jackson 2 still ships in ors.jar
              regardless: springdoc's swagger-core and geotools depend on it, as does Gatling in
@@ -443,19 +443,19 @@
             <dependency>
                 <groupId>org.eclipse.emf</groupId>
                 <artifactId>org.eclipse.emf.common</artifactId>
-                <version>${eclipse-emf.version.common}</version>
+                <version>${eclipse-emf.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>org.eclipse.emf</groupId>
                 <artifactId>org.eclipse.emf.ecore</artifactId>
-                <version>${eclipse-emf.version.ecore}</version>
+                <version>${eclipse-emf.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>org.eclipse.emf</groupId>
                 <artifactId>org.eclipse.emf.ecore.xmi</artifactId>
-                <version>${eclipse-emf.version.xmi}</version>
+                <version>${eclipse-emf.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

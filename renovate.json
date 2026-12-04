@@ -32,7 +32,7 @@
       "allowedVersions": "<26"
     },
     {
-      "description": "Spring Boot stays on 3.x. Spring Boot 4 needs migration.",
+      "description": "Spring Boot stays <5 to avoid an accidental major upgrade.",
       "matchPackageNames": ["org.springframework.boot:spring-boot-starter-parent"],
       "allowedVersions": "<5"
     },
@@ -45,6 +45,11 @@
       "description": "graphhopper-core is prebuilt against hppc 0.8.x (uses HashOrderMixing, removed in hppc 0.9). Bumping past 0.8.x breaks graph building at runtime unless graphhopper.version is upgraded too.",
       "matchPackageNames": ["com.carrotsearch:hppc"],
       "allowedVersions": "<0.9"
+    },
+    {
+      "description": "EMF is not our pick: geotools drags it in, and the pom pins it to the version geotools' own platform BOM uses. Check it when geotools.version changes, not on EMF releases.",
+      "matchPackageNames": ["org.eclipse.emf:**"],
+      "enabled": false
     },
     {
       "description": "All patch updates in one PR",
@@ -69,7 +74,7 @@
       "description": "The published image stays reviewable on its own",
       "matchManagers": ["dockerfile"],
       "matchFileNames": ["Dockerfile"],
-    "groupName": "docker base images",
+      "groupName": "docker base images",
       "pinDigests": true,
       "labels": ["dependencies", "container :whale:", "security"]
     },
