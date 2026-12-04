@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
 import static utils.TestContainersHelper.healthyOrsWaitStrategy;
@@ -42,6 +43,9 @@ public abstract class ContainerInitializer {
     private static List<ContainerTestImageDefaults> selectedDefaultContainers = List.of();
     private static List<ContainerTestImageBare> selectedBareContainers = List.of();
     private static String containerValue = "all";
+    // One image build per test image and JVM, shared by all containers. Tests start containers in parallel, and
+    // concurrent builds that tag the same image name fail on Docker's containerd image store with "AlreadyExists".
+    private static final Map<ContainerTestImage, ImageFromDockerfile> testImages = new ConcurrentHashMap<>();
 
     /**
      * Initializes the containers based on the environment variable `CONTAINER_SCENARIO`.
@@ -129,6 +133,10 @@ public abstract class ContainerInitializer {
         // @formatter:on
     }
 
+    private static ImageFromDockerfile sharedTestImage(ContainerTestImage imageName, String dockerFileName) {
+        return testImages.computeIfAbsent(imageName, image -> createImage(image, dockerFileName, true));
+    }
+
     /**
      * The reason for a separate builder image is to avoid the need to build the image every time a container is started.
      * Testcontainers modifies the dockerfiles when something down the road changes from the beginning on, resulting in many unnecessary rebuilds.
@@ -171,7 +179,7 @@ public abstract class ContainerInitializer {
         }
 
         // @formatter:off
-        GenericContainer<?> container = new GenericContainer<>(createImage(containerTestImage, dockerFile, true))
+        GenericContainer<?> container = new GenericContainer<>(sharedTestImage(containerTestImage, dockerFile))
                 .withEnv(defaultEnv)
                 .withExposedPorts(8080)
                 .withStartupTimeout(startupTimeout)
