@@ -32,7 +32,7 @@
       "allowedVersions": "<26"
     },
     {
-      "description": "Spring Boot stays on 4.x. Spring Boot 5 needs migration.",
+      "description": "Spring Boot stays <5 to avoid an accidental major upgrade.",
       "matchPackageNames": ["org.springframework.boot:spring-boot-starter-parent"],
       "allowedVersions": "<5"
     },
