@@ -74,6 +74,10 @@
              ors-engine's mockito-core -javaagent at 5.24.0 makes JUnit test discovery fail with
              ClassNotFoundException for every test class. 5.23.0 works. Re-check on Mockito bumps -->
         <mockito.version>5.23.0</mockito.version>
+        <!-- overrides spring-boot-dependencies' tomcat.version (11.0.27), which is affected by
+             CVE-2026-116830, CVE-2026-118028, CVE-2026-121649, CVE-2026-116600 and others; 11.0.29
+             is the fix. Drop this override once Boot's parent ships tomcat.version >= 11.0.29 -->
+        <tomcat.version>11.0.29</tomcat.version>
         <!-- deliberately ahead of spring-boot-dependencies' commons-logging.version (1.3.6);
              do not remove, dropping this override is a downgrade -->
         <commons-logging.version>1.4.0</commons-logging.version>
