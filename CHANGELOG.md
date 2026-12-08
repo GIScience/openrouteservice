@@ -28,11 +28,8 @@ Releasing is documented in RELEASE.md
 ## [unreleased]
 
 ### Added
-- document `preparation.methods.fastisochrones` in the YAML config docs and example files ([#1751](https://github.com/GIScience/openrouteservice/issues/1751))
-- documentation of Docker container healthcheck states ([#1956](https://github.com/GIScience/openrouteservice/issues/1956))
 
 ### Changed
-- document Conventional Commits requirements for commit messages and PR titles in the contribution guidelines ([#1680](https://github.com/GIScience/openrouteservice/issues/1680))
 
 ### Deprecated
 
@@ -41,6 +38,20 @@ Releasing is documented in RELEASE.md
 ### Fixed
 
 ### Security
+
+
+## [10.1.2] - 2026-12-08
+
+### Added
+- document `preparation.methods.fastisochrones` in the YAML config docs and example files ([#1751](https://github.com/GIScience/openrouteservice/issues/1751))
+- documentation of Docker container healthcheck states ([#1956](https://github.com/GIScience/openrouteservice/issues/1956))
+
+### Changed
+- document Conventional Commits requirements for commit messages and PR titles in the contribution guidelines ([#1680](https://github.com/GIScience/openrouteservice/issues/1680))
+
+### Security
+- update the embedded Tomcat to 11.0.29, fixing CVE-2026-116830, CVE-2026-118028, CVE-2026-121649, CVE-2026-116600 and six further CVEs ([#2528](https://github.com/GIScience/openrouteservice/pull/2528))
+- update the distroless base of the slim image, fixing CVE-2026-107494 and CVE-2026-124709 in OpenSSL and CVE-2026-124851 in zstd ([#2530](https://github.com/GIScience/openrouteservice/pull/2530))
 
 
 ## [10.1.1] - 2026-11-18
@@ -1214,7 +1225,8 @@ are attached to roads. ([Issue #162](https://github.com/GIScience/openrouteservi
 - Consider turn restrictions if optimized=false is passed.
 
 
-[unreleased]: https://github.com/GIScience/openrouteservice/compare/v10.1.1...HEAD
+[unreleased]: https://github.com/GIScience/openrouteservice/compare/v10.1.2...HEAD
+[10.1.2]: https://github.com/GIScience/openrouteservice/compare/v10.1.1...v10.1.2
 [10.1.1]: https://github.com/GIScience/openrouteservice/compare/v10.1.0...v10.1.1
 [10.1.0]: https://github.com/GIScience/openrouteservice/compare/v10.0.1...v10.1.0
 [10.0.1]: https://github.com/GIScience/openrouteservice/compare/v10.0.0...v10.0.1
