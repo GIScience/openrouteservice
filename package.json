@@ -20,5 +20,10 @@
     "vitepress-plugin-mermaid": {
       "mermaid": "$mermaid"
     }
+  },
+  "allowScripts": {
+    "es5-ext": false,
+    "esbuild": false,
+    "vue-demi": false
   }
 }
