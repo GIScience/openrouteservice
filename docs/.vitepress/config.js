@@ -5,6 +5,13 @@ import defineVersionedConfig from 'vitepress-versioning-plugin'
 export default withMermaid(defineVersionedConfig({
     mermaid: {
         // refer https://mermaid.js.org/config/setup/modules/mermaidAPI.html#mermaidapi-configuration-defaults for options
+        // mermaid 12 changed these defaults (ELK, neo look, new theme, 120px label wrapping); keep the mermaid 11 appearance
+        layout: 'dagre',
+        look: 'classic',
+        theme: 'default',
+        flowchart: {
+            wrappingWidth: 200
+        }
     },
     // optionally set additional config for plugin itself with MermaidPluginConfig
     mermaidPlugin: {
