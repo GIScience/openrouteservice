@@ -28,8 +28,11 @@ Releasing is documented in RELEASE.md
 ## [unreleased]
 
 ### Added
+- document `preparation.methods.fastisochrones` in the YAML config docs and example files ([#1751](https://github.com/GIScience/openrouteservice/issues/1751))
+- documentation of Docker container healthcheck states ([#1956](https://github.com/GIScience/openrouteservice/issues/1956))
 
 ### Changed
+- document Conventional Commits requirements for commit messages and PR titles in the contribution guidelines ([#1680](https://github.com/GIScience/openrouteservice/issues/1680))
 
 ### Deprecated
 
