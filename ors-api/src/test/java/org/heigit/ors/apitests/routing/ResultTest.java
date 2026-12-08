@@ -5021,13 +5021,13 @@ class ResultTest extends ServiceTest {
                 .then().log().ifValidationFails()
                 .assertThat()
                 .statusCode(200)
-                .body("features[0].properties.summary.distance", is(closeTo(2109.8, 10)));
+                .body("features[0].properties.summary.distance", is(closeTo(2186.2, 10)));
     }
 
     @ParameterizedTest
     @CsvSource({
             "0, 2091.5",   // no penalty: the shortest route, as without rest_threshold
-            "2, 2109.8"    // the default penalty: the detour past the rest point
+            "2, 2186.2"    // the default penalty: the detour past rest points
     })
     void testMultiLabelDijkstraRestPenalty(double restPenalty, double expectedDistance) {
         JSONObject params = new JSONObject()
@@ -5072,7 +5072,44 @@ class ResultTest extends ServiceTest {
                 .then().log().ifValidationFails()
                 .assertThat()
                 .statusCode(200)
-                .body("features[0].properties.summary.distance", is(closeTo(2109.8, 10)));
+                .body("features[0].properties.summary.distance", is(closeTo(2186.2, 10)));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "      ,  , 4263.6",  // without rest_threshold: the shortest route
+            "100000,  , 4263.6",  // a threshold longer than the route never applies
+            "   300, 0, 4263.6",  // without a penalty the shortest route wins
+            "  1000,  , 4391.8",
+            "   500,  , 4847.1",
+            "   300,  , 5168.5"   // the lower the threshold, the longer the detour past the benches of benches_hd.csv
+    })
+    void testMultiLabelDijkstraWithHeidelbergBenches(Integer restThreshold, Double restPenalty, double expectedDistance) {
+        JSONArray coordinates = new JSONArray()
+                .put(new JSONArray().put(8.6757).put(49.4036))  // Heidelberg Hauptbahnhof
+                .put(new JSONArray().put(8.6890).put(49.4350)); // Handschuhsheim
+        JSONObject params = new JSONObject();
+        if (restThreshold != null)
+            params.put("rest_threshold", restThreshold);
+        if (restPenalty != null)
+            params.put("rest_penalty", restPenalty);
+        JSONObject body = new JSONObject()
+                .put("coordinates", coordinates)
+                .put("preference", "shortest");
+        if (!params.isEmpty())
+            body.put("options", new JSONObject().put("profile_params", params));
+
+        given()
+                .config(JSON_CONFIG_DOUBLE_NUMBERS)
+                .headers(CommonHeaders.geoJsonContent)
+                .pathParam("profile", getParameter("footProfile"))
+                .body(body.toString())
+                .when()
+                .post(getEndPointPath() + "/{profile}/geojson")
+                .then().log().ifValidationFails()
+                .assertThat()
+                .statusCode(200)
+                .body("features[0].properties.summary.distance", is(closeTo(expectedDistance, 1)));
     }
 
     private JSONArray constructBearings(String coordString) {
