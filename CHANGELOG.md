@@ -31,6 +31,7 @@ Releasing is documented in RELEASE.md
 - experimental rest point routing for walking and wheelchair profiles: routes pass rest points such as benches, read from the new build property `foot_rest_data` and requested with the hidden `profile_params` options `rest_threshold` and `rest_penalty` ([#2325](https://github.com/GIScience/openrouteservice/pull/2325))
 
 ### Changed
+- improve road bike average speeds to be faster on cycleways but slower on bad road surface or certain road types such as footways ([#2076](https://github.com/GIScience/openrouteservice/pull/2076))
 
 ### Deprecated
 
