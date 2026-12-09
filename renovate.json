@@ -4,6 +4,11 @@
     "config:recommended",
     "helpers:pinGitHubActionDigests"
   ],
+  "timezone": "Europe/Berlin",
+  "platformAutomerge": false,
+  "automergeSchedule": [
+    "* 6-8 * * 1-5"
+  ],
   "branchPrefix": "chore/",
   "dependencyDashboard": true,
   "prConcurrentLimit": 5,
@@ -32,7 +37,7 @@
       "allowedVersions": "<26"
     },
     {
-      "description": "Spring Boot stays on 3.x. Spring Boot 4 needs migration.",
+      "description": "Spring Boot stays <5 to avoid an accidental major upgrade.",
       "matchPackageNames": ["org.springframework.boot:spring-boot-starter-parent"],
       "allowedVersions": "<5"
     },
@@ -47,34 +52,71 @@
       "allowedVersions": "<0.9"
     },
     {
-      "description": "All patch updates in one PR",
+      "description": "EMF is not our pick: geotools drags it in, and the pom pins it to the version geotools' own platform BOM uses. Check it when geotools.version changes, not on EMF releases.",
+      "matchPackageNames": ["org.eclipse.emf:**"],
+      "enabled": false
+    },
+    {
+      "description": "Digest updates (Docker and GitHub Actions) are high-confidence and automerge",
+      "matchUpdateTypes": ["digest"],
+      "automerge": true
+    },
+    {
+      "description": "Neutral and low-confidence patch updates stay in a separate PR for manual review",
       "matchUpdateTypes": ["patch"],
-      "groupName": "all patch dependencies",
+      "groupName": "all patch dependencies (review)",
+      "automerge": false,
       "labels": ["dependencies", "build"]
     },
     {
-      "description": "All minor updates in one PR",
+      "description": "High-confidence patch updates split into their own PR and automerge in the morning window",
+      "matchUpdateTypes": ["patch"],
+      "matchConfidence": ["high", "very high"],
+      "groupName": "all patch dependencies (high confidence)",
+      "automerge": true,
+      "labels": ["dependencies", "build"]
+    },
+    {
+      "description": "All minor updates in one PR, kept for human review",
       "matchUpdateTypes": ["minor"],
       "groupName": "all minor dependencies",
+      "automerge": false,
       "labels": ["dependencies", "build"]
+    },
+    {
+      "description": "springdoc and swagger-core move together in their own PR, after a human tick: the pom pins swagger-core to springdoc's version, and springdoc 3.2.1 (a patch) switched to swagger-core 3",
+      "matchPackageNames": ["org.springdoc:**", "io.swagger.core.v3:**"],
+      "groupName": "springdoc and swagger-core",
+      "dependencyDashboardApproval": true,
+      "automerge": false,
+      "labels": ["dependencies", "build"]
+    },
+    {
+      "description": "npm dependencies in package.json never automerge and stay in their own PR for manual review",
+      "matchManagers": ["npm"],
+      "groupName": "npm dependencies",
+      "automerge": false,
+      "labels": ["dependencies", "npm"]
     },
     {
       "description": "The published image stays reviewable on its own",
       "matchManagers": ["dockerfile"],
       "matchFileNames": ["Dockerfile"],
-    "groupName": "docker base images",
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "groupName": "docker base images",
       "pinDigests": true,
       "labels": ["dependencies", "container :whale:", "security"]
     },
     {
       "description": "Workflow YAML is a different review surface than the POMs",
       "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
       "groupName": "github actions",
       "labels": ["dependencies", "ci"]
     },
     {
       "description": "MUST stay last. overrides config:recommended's fix(deps) TO chore so dependency PRs can stay out of the hand-curated CHANGELOG",
-      "matchPackageNames": ["*"],
+      "matchPackageNames": ["/.*/"],
       "semanticCommitType": "chore"
     }
   ]

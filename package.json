@@ -2,7 +2,7 @@
   "type": "module",
   "version": "10.2.0-SNAPSHOT",
   "devDependencies": {
-    "mermaid": "^11.16.1",
+    "mermaid": "^12.4.1",
     "vitepress": "^1.6.3",
     "vitepress-plugin-mermaid": "^2.0.17"
   },
@@ -15,5 +15,15 @@
   "dependencies": {
     "vitepress-plugin-codeblocks-fold": "^1.2.35",
     "vitepress-versioning-plugin": "^1.3.0"
+  },
+  "overrides": {
+    "vitepress-plugin-mermaid": {
+      "mermaid": "$mermaid"
+    }
+  },
+  "allowScripts": {
+    "es5-ext": false,
+    "esbuild": false,
+    "vue-demi": false
   }
 }

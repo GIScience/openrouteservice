@@ -28,6 +28,7 @@ Releasing is documented in RELEASE.md
 ## [unreleased]
 
 ### Added
+- experimental rest point routing for walking and wheelchair profiles: routes pass rest points such as benches, read from the new build property `foot_rest_data` and requested with the hidden `profile_params` options `rest_threshold` and `rest_penalty` ([#2325](https://github.com/GIScience/openrouteservice/pull/2325))
 
 ### Changed
 
@@ -38,7 +39,37 @@ Releasing is documented in RELEASE.md
 ### Fixed
 - negative OSM way IDs no longer fail the graph build when the `osm_way_id` encoded value (`OsmId` storage) is enabled; they are stored as 0 and a warning is logged ([#2396](https://github.com/GIScience/openrouteservice/issues/2396))
 
+- avoid null-pointer exceptions in way distance calculations for incomplete regional extracts ([#2473](https://github.com/GIScience/openrouteservice/issues/2473))
+
 ### Security
+
+
+## [10.1.2] - 2026-12-08
+
+### Added
+- document `preparation.methods.fastisochrones` in the YAML config docs and example files ([#1751](https://github.com/GIScience/openrouteservice/issues/1751))
+- documentation of Docker container healthcheck states ([#1956](https://github.com/GIScience/openrouteservice/issues/1956))
+
+### Changed
+- document Conventional Commits requirements for commit messages and PR titles in the contribution guidelines ([#1680](https://github.com/GIScience/openrouteservice/issues/1680))
+
+### Security
+- update the embedded Tomcat to 11.0.29, fixing CVE-2026-116830, CVE-2026-118028, CVE-2026-121649, CVE-2026-116600 and six further CVEs ([#2528](https://github.com/GIScience/openrouteservice/pull/2528))
+- update the distroless base of the slim image, fixing CVE-2026-107494 and CVE-2026-124709 in OpenSSL and CVE-2026-124851 in zstd ([#2530](https://github.com/GIScience/openrouteservice/pull/2530))
+
+
+## [10.1.1] - 2026-11-18
+
+### Changed
+- custom model conditions no longer accept bitwise and shift operators or unchecked method arguments ([#2494](https://github.com/GIScience/openrouteservice/pull/2494))
+
+### Fixed
+- custom model conditions spanning several lines or containing tabs or unicode escapes ([#2494](https://github.com/GIScience/openrouteservice/pull/2494))
+
+### Security
+- update the distroless base of the slim image, fixing CVE-2026-85091 in zlib ([#2498](https://github.com/GIScience/openrouteservice/pull/2498))
+- fix arbitrary code execution through a custom model condition, GHSA-mg8w-mq9r-f9c6, by updating graphhopper to v4.17.0 ([#2494](https://github.com/GIScience/openrouteservice/pull/2494))
+- update the JVM in the Docker images to Corretto 25.0.5.1.2 ([#2495](https://github.com/GIScience/openrouteservice/pull/2495))
 
 
 ## [10.1.0] - 2026-10-13
@@ -1198,7 +1229,9 @@ are attached to roads. ([Issue #162](https://github.com/GIScience/openrouteservi
 - Consider turn restrictions if optimized=false is passed.
 
 
-[unreleased]: https://github.com/GIScience/openrouteservice/compare/v10.1.0...HEAD
+[unreleased]: https://github.com/GIScience/openrouteservice/compare/v10.1.2...HEAD
+[10.1.2]: https://github.com/GIScience/openrouteservice/compare/v10.1.1...v10.1.2
+[10.1.1]: https://github.com/GIScience/openrouteservice/compare/v10.1.0...v10.1.1
 [10.1.0]: https://github.com/GIScience/openrouteservice/compare/v10.0.1...v10.1.0
 [10.0.1]: https://github.com/GIScience/openrouteservice/compare/v10.0.0...v10.0.1
 [10.0.0]: https://github.com/GIScience/openrouteservice/compare/v9.10.0...v10.0.0

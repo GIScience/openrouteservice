@@ -19,6 +19,7 @@ graphs for the specified profile.
 | location_index_resolution        | number  | The minimum resolution in meters of tiles in the location index. Lower values yield faster queries at a cost of increased memory requirements. Reducing the resolution reduces the lookup radius which can be compensated by increasing `location_index_search_iterations`. Corresponds to GraphHopper's `index.high_resolution` configuration parameter.         | `500`                                        |
 | location_index_search_iterations | number  | The maximum number of iterations performed in coordinates lookup. Higher values yield a broader search area, but might reduce query performance. It only affects the storage lookup but not its layout so changing this parameter does not require rebuilding the location index. Corresponds to GraphHopper's `index.max_region_search` configuration parameter. | `4`                                          |
 | gtfs_file                        | string  | Only for `public-transport` profile: location of GTFS data; can either be a zip-file or the unzipped folder                                                                                                                                                                                                                                                       | _NA_                                         |
+| foot_rest_data                   | string  | Only for walking and wheelchair profiles, experimental: location of a CSV file with rest points such as benches (a header line, then `lat,lon` per line), each snapped to its closest edge when the graph is built. Enables the hidden route request parameters `options.profile_params.rest_threshold` (metres walked before a rest is needed) and `rest_penalty` (factor on the weight of each metre walked past the threshold, default `2`), which make routes pass rest points. | _NA_                                         |
 | encoder_options                  | string  | For details see [encoder_options](#encoder-options) below                                                                                                                                                                                                                                                                                                         |                                              |
 | preparation                      | object  | [Preparation settings](#preparation) for building the routing graphs                                                                                                                                                                                                                                                                                              |                                              |
 | ext_storages                     | object  | [External storages](#ext-storages) for returning extra information                                                                                                                                                                                                                                                                                                |                                              |
@@ -85,6 +86,19 @@ Properties beneath `ors.engine.profiles.<PROFILE-NAME>.build.preparation.methods
 | weightings | string  | Comma-separated list of weightings                                                                                          | `recommended,shortest`                                      |
 | landmarks  | number  | Total number of precomputed landmarks, the subset used during the query is set in `execution.methods.core.active_landmarks` | `32`                                                        |
 | lmsets     | string  | Landmark sets tailored for specific avoid-filters enabled                                                                   | `highways,tollways;highways;tollways;country_193;allow_all` |
+
+### `methods.fastisochrones`
+
+Settings for preprocessing the [fast isochrones](/run-instance/configuration/endpoints/isochrones.md#fastisochrones) algorithm.
+
+Properties beneath `ors.engine.profiles.<PROFILE-NAME>.build.preparation.methods.fastisochrones`:
+
+| key          | type    | description                                                                 | example value          |
+|--------------|---------|-----------------------------------------------------------------------------|------------------------|
+| enabled      | boolean | Enables or disables fast-isochrone graph preparation                        | `true`                 |
+| threads      | number  | Number of parallel threads for computing the preparation                    | `1`                    |
+| weightings   | string  | Comma-separated list of weightings                                          | `recommended,shortest` |
+| maxcellnodes | number  | Maximum number of nodes allowed in a single isochrone cell; default `5000`  | `5000`                 |
 
 ## `ext_storages`
 
