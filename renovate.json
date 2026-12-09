@@ -4,6 +4,11 @@
     "config:recommended",
     "helpers:pinGitHubActionDigests"
   ],
+  "timezone": "Europe/Berlin",
+  "platformAutomerge": false,
+  "automergeSchedule": [
+    "* 6-8 * * 1-5"
+  ],
   "branchPrefix": "chore/",
   "dependencyDashboard": true,
   "prConcurrentLimit": 5,
@@ -52,15 +57,30 @@
       "enabled": false
     },
     {
-      "description": "All patch updates in one PR",
+      "description": "Digest updates (Docker and GitHub Actions) are high-confidence and automerge",
+      "matchUpdateTypes": ["digest"],
+      "automerge": true
+    },
+    {
+      "description": "Neutral and low-confidence patch updates stay in a separate PR for manual review",
       "matchUpdateTypes": ["patch"],
-      "groupName": "all patch dependencies",
+      "groupName": "all patch dependencies (review)",
+      "automerge": false,
       "labels": ["dependencies", "build"]
     },
     {
-      "description": "All minor updates in one PR",
+      "description": "High-confidence patch updates split into their own PR and automerge in the morning window",
+      "matchUpdateTypes": ["patch"],
+      "matchConfidence": ["high", "very high"],
+      "groupName": "all patch dependencies (high confidence)",
+      "automerge": true,
+      "labels": ["dependencies", "build"]
+    },
+    {
+      "description": "All minor updates in one PR, kept for human review",
       "matchUpdateTypes": ["minor"],
       "groupName": "all minor dependencies",
+      "automerge": false,
       "labels": ["dependencies", "build"]
     },
     {
@@ -68,12 +88,21 @@
       "matchPackageNames": ["org.springdoc:**", "io.swagger.core.v3:**"],
       "groupName": "springdoc and swagger-core",
       "dependencyDashboardApproval": true,
+      "automerge": false,
       "labels": ["dependencies", "build"]
+    },
+    {
+      "description": "npm dependencies in package.json never automerge and stay in their own PR for manual review",
+      "matchManagers": ["npm"],
+      "groupName": "npm dependencies",
+      "automerge": false,
+      "labels": ["dependencies", "npm"]
     },
     {
       "description": "The published image stays reviewable on its own",
       "matchManagers": ["dockerfile"],
       "matchFileNames": ["Dockerfile"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
       "groupName": "docker base images",
       "pinDigests": true,
       "labels": ["dependencies", "container :whale:", "security"]
@@ -81,12 +110,13 @@
     {
       "description": "Workflow YAML is a different review surface than the POMs",
       "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
       "groupName": "github actions",
       "labels": ["dependencies", "ci"]
     },
     {
       "description": "MUST stay last. overrides config:recommended's fix(deps) TO chore so dependency PRs can stay out of the hand-curated CHANGELOG",
-      "matchPackageNames": ["*"],
+      "matchPackageNames": ["/.*/"],
       "semanticCommitType": "chore"
     }
   ]
