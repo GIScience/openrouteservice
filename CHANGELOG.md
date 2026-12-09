@@ -28,7 +28,6 @@ Releasing is documented in RELEASE.md
 ## [unreleased]
 
 ### Added
-- experimental rest point routing for walking and wheelchair profiles: routes pass rest points such as benches, read from the new build property `foot_rest_data` and requested with the hidden `profile_params` options `rest_threshold` and `rest_penalty` ([#2325](https://github.com/GIScience/openrouteservice/pull/2325))
 
 ### Changed
 
@@ -37,11 +36,18 @@ Releasing is documented in RELEASE.md
 ### Removed
 
 ### Fixed
-- negative OSM way IDs no longer fail the graph build when the `osm_way_id` encoded value (`OsmId` storage) is enabled; they are stored as 0 and a warning is logged ([#2396](https://github.com/GIScience/openrouteservice/issues/2396))
-
-- avoid null-pointer exceptions in way distance calculations for incomplete regional extracts ([#2473](https://github.com/GIScience/openrouteservice/issues/2473))
 
 ### Security
+
+
+## [10.2.0] - 2026-12-09
+
+### Added
+- experimental rest point routing for walking and wheelchair profiles: routes pass rest points such as benches, read from the new build property `foot_rest_data` and requested with the hidden `profile_params` options `rest_threshold` and `rest_penalty` ([#2325](https://github.com/GIScience/openrouteservice/pull/2325))
+
+### Fixed
+- negative OSM way IDs no longer fail the graph build when the `osm_way_id` encoded value (`OsmId` storage) is enabled; they are stored as 0 and a warning is logged ([#2396](https://github.com/GIScience/openrouteservice/issues/2396))
+- avoid null-pointer exceptions in way distance calculations for incomplete regional extracts ([#2473](https://github.com/GIScience/openrouteservice/issues/2473))
 
 
 ## [10.1.2] - 2026-12-08
@@ -1229,7 +1235,8 @@ are attached to roads. ([Issue #162](https://github.com/GIScience/openrouteservi
 - Consider turn restrictions if optimized=false is passed.
 
 
-[unreleased]: https://github.com/GIScience/openrouteservice/compare/v10.1.2...HEAD
+[unreleased]: https://github.com/GIScience/openrouteservice/compare/v10.2.0...HEAD
+[10.2.0]: https://github.com/GIScience/openrouteservice/compare/v10.1.2...v10.2.0
 [10.1.2]: https://github.com/GIScience/openrouteservice/compare/v10.1.1...v10.1.2
 [10.1.1]: https://github.com/GIScience/openrouteservice/compare/v10.1.0...v10.1.1
 [10.1.0]: https://github.com/GIScience/openrouteservice/compare/v10.0.1...v10.1.0
