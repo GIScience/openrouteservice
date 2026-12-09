@@ -62,9 +62,17 @@
       "automerge": true
     },
     {
-      "description": "All patch updates in one PR, automerged in the morning window",
+      "description": "Neutral and low-confidence patch updates stay in a separate PR for manual review",
       "matchUpdateTypes": ["patch"],
-      "groupName": "all patch dependencies",
+      "groupName": "all patch dependencies (review)",
+      "automerge": false,
+      "labels": ["dependencies", "build"]
+    },
+    {
+      "description": "High-confidence patch updates split into their own PR and automerge in the morning window",
+      "matchUpdateTypes": ["patch"],
+      "matchConfidence": ["high", "very high"],
+      "groupName": "all patch dependencies (high confidence)",
       "automerge": true,
       "labels": ["dependencies", "build"]
     },
