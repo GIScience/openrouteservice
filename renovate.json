@@ -74,6 +74,7 @@
       "description": "The published image stays reviewable on its own",
       "matchManagers": ["dockerfile"],
       "matchFileNames": ["Dockerfile"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
       "groupName": "docker base images",
       "pinDigests": true,
       "labels": ["dependencies", "container :whale:", "security"]
@@ -81,12 +82,13 @@
     {
       "description": "Workflow YAML is a different review surface than the POMs",
       "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
       "groupName": "github actions",
       "labels": ["dependencies", "ci"]
     },
     {
       "description": "MUST stay last. overrides config:recommended's fix(deps) TO chore so dependency PRs can stay out of the hand-curated CHANGELOG",
-      "matchPackageNames": ["*"],
+      "matchPackageNames": ["/.*/"],
       "semanticCommitType": "chore"
     }
   ]
