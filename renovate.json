@@ -92,6 +92,13 @@
       "labels": ["dependencies", "build"]
     },
     {
+      "description": "npm dependencies in package.json never automerge and stay in their own PR for manual review",
+      "matchManagers": ["npm"],
+      "groupName": "npm dependencies",
+      "automerge": false,
+      "labels": ["dependencies", "npm"]
+    },
+    {
       "description": "The published image stays reviewable on its own",
       "matchManagers": ["dockerfile"],
       "matchFileNames": ["Dockerfile"],
