@@ -96,10 +96,10 @@
              flags (ors-engine adds the Mockito agent) without restating these -->
         <surefire.base.argLine>-Duser.language=en -Duser.region=US</surefire.base.argLine>
         <rest-assured.version>6.3.0</rest-assured.version>
-        <gatling.version>3.16.1</gatling.version>
+        <gatling.version>3.17.0</gatling.version>
         <commons-cli.version>1.11.0</commons-cli.version>
-        <gatling-maven-plugin.version>4.22.4</gatling-maven-plugin.version>
-        <awssdk.version>2.60.4</awssdk.version>
+        <gatling-maven-plugin.version>4.23.0</gatling-maven-plugin.version>
+        <awssdk.version>2.61.1</awssdk.version>
         <!-- javax (pre-Jakarta) JAXB API, needed at runtime by springdoc - see ors-api -->
         <javax-jaxb-api.version>2.3.1</javax-jaxb-api.version>
         <sonar.projectKey>GIScience_openrouteservice</sonar.projectKey>
