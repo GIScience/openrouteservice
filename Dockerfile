@@ -1,4 +1,4 @@
-FROM docker.io/maven:3.10.2-amazoncorretto-25@sha256:cff2fcc05d57ecaab71da8db855afc92e7d7277f8e6491c2810d7dcc3f2761cd AS build
+FROM docker.io/maven:3.10.2-amazoncorretto-25@sha256:268b61031df9f2df64eca05a16bba56daae015ee976f3c5baa469db7d682536c AS build
 # ============================================================================
 # Build stage for Java-based ORS application
 # This stage is responsible for compiling and packaging the Java-based OpenRouteService (ORS) application.
