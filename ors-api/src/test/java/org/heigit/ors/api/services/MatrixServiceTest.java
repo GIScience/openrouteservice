@@ -400,7 +400,7 @@ class MatrixServiceTest {
         springMatrixRequest.setSources(new String[]{"all"});
         springMatrixRequest.setDestinations(new String[]{"all"});
         matrixRequest = matrixService.convertMatrixRequest(springMatrixRequest);
-        assertEquals(WeightingMethod.RECOMMENDED, matrixRequest.getWeightingMethod());
+        assertEquals(WeightingMethod.FASTEST, matrixRequest.getWeightingMethod());
 
         // Test CUSTOM preference
         springMatrixRequest = new org.heigit.ors.api.requests.matrix.MatrixRequest(bareCoordinates, endpointsProperties);
@@ -421,27 +421,13 @@ class MatrixServiceTest {
     }
 
     @Test
-    void convertMatrixRequestWithInvalidPreferenceTest() throws StatusCodeException {
-        org.heigit.ors.api.requests.matrix.MatrixRequest springMatrixRequest = new org.heigit.ors.api.requests.matrix.MatrixRequest(new ArrayList<>());
+    void convertMatrixRequestWithNullPreferenceTest() throws StatusCodeException {
+        org.heigit.ors.api.requests.matrix.MatrixRequest springMatrixRequest = new org.heigit.ors.api.requests.matrix.MatrixRequest(bareCoordinates, endpointsProperties);
         springMatrixRequest.setProfile(APIEnums.Profile.DRIVING_CAR);
-        springMatrixRequest.setRoutePreference(APIEnums.RoutePreference.FASTEST);
+        springMatrixRequest.setRoutePreference(null);
         springMatrixRequest.setSources(new String[]{"all"});
         springMatrixRequest.setDestinations(new String[]{"all"});
-        // This should not throw an exception for valid preferences
-        matrixService.convertMatrixRequest(springMatrixRequest);
-    }
-
-    @Test
-    void convertMatrixRequestWithUnknownPreferenceTest() {
-        org.heigit.ors.api.requests.matrix.MatrixRequest springMatrixRequest = new org.heigit.ors.api.requests.matrix.MatrixRequest(new ArrayList<>());
-        springMatrixRequest.setProfile(APIEnums.Profile.DRIVING_CAR);
-        springMatrixRequest.setSources(new String[]{"all"});
-        springMatrixRequest.setDestinations(new String[]{"all"});
-        // Test that UNKNOWN preference throws an exception
-        assertThrows(org.heigit.ors.exceptions.UnknownParameterValueException.class, () -> {
-            springMatrixRequest.setRoutePreference(null);
-            matrixService.convertMatrixRequest(springMatrixRequest);
-        });
+        assertThrows(org.heigit.ors.exceptions.UnknownParameterValueException.class, () -> matrixService.convertMatrixRequest(springMatrixRequest));
     }
 
 }

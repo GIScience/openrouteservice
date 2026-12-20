@@ -28,17 +28,7 @@ Releasing is documented in RELEASE.md
 ## [Unreleased]
 
 ### Added
-- Add `preference` parameter to matrix API endpoint to specify route preference (`fastest`, `shortest`, `recommended`, `custom`) ([#2322](https://github.com/GIScience/openrouteservice/pull/2322))
-
-### Changed
-- Update default behavior for matrix weighting method when no preference is specified (now defaults to UNKNOWN instead of RECOMMENDED)
-
-### Fixed
-- Fix indentation issue in `MatrixRequest` class for preference field
-- Fix convertWeightingMethod logic to properly handle all preference values
-## [unreleased]
-
-### Added
+- add the optional matrix API `preference` parameter, supporting `fastest`, `shortest`, `recommended`, and `custom`.
 
 ### Changed
 - replace Grype with Trivy for CI vulnerability scanning ([#2335](https://github.com/GIScience/openrouteservice/pull/2335))
@@ -48,6 +38,7 @@ Releasing is documented in RELEASE.md
 ### Removed
 
 ### Fixed
+- reject an explicit null value for matrix `preference` as an invalid parameter.
 - penalize routing through service ways ([#2313](https://github.com/GIScience/openrouteservice/pull/2313))
 - correct speed assignment for HGVs and disable acceleration heuristic on motorways/-roads ([#2329](https://github.com/GIScience/openrouteservice/pull/2329))
 

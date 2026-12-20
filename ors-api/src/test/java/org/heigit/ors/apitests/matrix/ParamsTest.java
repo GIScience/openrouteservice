@@ -14,12 +14,15 @@
 package org.heigit.ors.apitests.matrix;
 
 import org.hamcrest.Matchers;
+import org.heigit.ors.api.APIEnums;
 import org.heigit.ors.apitests.common.EndPointAnnotation;
 import org.heigit.ors.apitests.common.ServiceTest;
 import org.heigit.ors.apitests.common.VersionAnnotation;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.is;
@@ -173,6 +176,24 @@ class ParamsTest extends ServiceTest {
                 .then()
                 .body("any { it.key == 'metadata' }", is(true))
                 .body("any { it.key == 'sources' }", is(true))
+                .statusCode(200);
+    }
+
+    @ParameterizedTest(name = "accepts {0} preference")
+    @EnumSource(APIEnums.RoutePreference.class)
+    void acceptsRoutePreference(APIEnums.RoutePreference preference) {
+        JSONObject body = new JSONObject();
+        body.put("locations", getParameter("locations"));
+        body.put("preference", preference.toString());
+
+        given()
+                .headers(jsonContent)
+                .pathParam("profile", getParameter("carProfile"))
+                .body(body.toString())
+                .when()
+                .post(getEndPointPath() + "/{profile}/json")
+                .then()
+                .body("any { it.key == 'durations' }", is(true))
                 .statusCode(200);
     }
 
