@@ -4,7 +4,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.2.0</version>
+        <version>4.2.1</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
 
@@ -65,7 +65,7 @@
              ors-benchmark. Drives the Jackson 2 BOM import below, which also pins jackson-annotations
              for Jackson 3. Ahead of spring-boot-dependencies' jackson-2-bom.version (2.21.5); do
              not remove, dropping this is a downgrade of the Jackson 2 that ships in ors.jar -->
-        <fasterxml.jackson.version>2.23.0</fasterxml.jackson.version>
+        <fasterxml.jackson.version>2.23.1</fasterxml.jackson.version>
         <commons-io.version>2.22.0</commons-io.version>
         <!-- spring-boot-dependencies stopped managing janino in Boot 4.2. graphhopper-core compiles
              custom models with it and declares 3.1.6; keep the 3.1.12 Boot 4.1 used to manage -->
