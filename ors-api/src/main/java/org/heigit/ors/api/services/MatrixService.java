@@ -73,8 +73,10 @@ public class MatrixService extends ApiService {
 
         coreRequest.setProfileType(convertToMatrixProfileType(matrixRequest.getProfile()));
 
-        APIEnums.RoutePreference preference = matrixRequest.hasRoutePreference() ? matrixRequest.getRoutePreference() : null;
-        coreRequest.setWeightingMethod(preference != null ? convertWeightingMethod(matrixRequest, preference) : WeightingMethod.UNKNOWN);
+        if (matrixRequest.hasRoutePreference())
+            coreRequest.setWeightingMethod(convertWeightingMethod(matrixRequest, matrixRequest.getRoutePreference()));
+        else
+            coreRequest.setWeightingMethod(WeightingMethod.UNKNOWN);
 
         if (matrixRequest.hasMetrics())
             coreRequest.setMetrics(convertMetrics(matrixRequest.getMetrics()));
