@@ -235,6 +235,14 @@ public class ApiService {
             applyWeightings(weightings, params);
         }
 
+        if (options.getProfileParams().hasRestThreshold()) {
+            params.setRestThreshold(options.getProfileParams().getRestThreshold());
+        }
+
+        if (options.getProfileParams().hasRestPenalty()) {
+            params.setRestPenalty(options.getProfileParams().getRestPenalty());
+        }
+
         if (params instanceof WheelchairParameters wheelchairParameters) {
             if (options.getProfileParams().hasSurfaceQualityKnown()) {
                 wheelchairParameters.setSurfaceQualityKnown(options.getProfileParams().getSurfaceQualityKnown());
@@ -373,6 +381,12 @@ public class ApiService {
                 ProfileWeighting pw = new ProfileWeighting("csv");
                 pw.addParameter("column", weightings.getCsvColumn());
                 pw.addParameter(factorKey, weightings.getCsvFactor());
+                params.add(pw);
+            }
+            if (weightings.hasCsvDegreeC()) {
+                ProfileWeighting pw = new ProfileWeighting("csv_degree_c");
+                pw.addParameter("column", weightings.getCsvColumn());
+                pw.addParameter("degree_c", weightings.getCsvDegreeC());
                 params.add(pw);
             }
         } catch (InternalServerException e) {

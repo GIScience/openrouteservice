@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
 import static utils.TestContainersHelper.healthyOrsWaitStrategy;
@@ -33,19 +34,18 @@ public abstract class ContainerInitializer {
             "server.port", "8080",
             "ors.engine.elevation.profile_default.build.elevation", "false"
     );
-    private static final Map<String, String> defaultEnvWarBare = Map.of(
-            "ors.engine.profile_default.graph_path", "/home/ors/openrouteservice/graphs",
-            "ors.engine.profile_default.build.source_file", "/home/ors/openrouteservice/files/heidelberg.test.pbf",
-            "logging.file.name", "/home/ors/openrouteservice/logs/ors.log"
-    );
     // @formatter:on
 
     private static final Path hostSharedGraphPath = Path.of("./graphs-integrationtests/").resolve("sharedGraphMount");
+    public static final String GRAPH_VERSION = System.getProperty("graph.version", "5");
     public static Duration defaultStartupTimeout = Duration.ofSeconds(180);
     private static boolean shareGraphsWithContainer = true;
     private static List<ContainerTestImageDefaults> selectedDefaultContainers = List.of();
     private static List<ContainerTestImageBare> selectedBareContainers = List.of();
     private static String containerValue = "all";
+    // One image build per test image and JVM, shared by all containers. Tests start containers in parallel, and
+    // concurrent builds that tag the same image name fail on Docker's containerd image store with "AlreadyExists".
+    private static final Map<ContainerTestImage, ImageFromDockerfile> testImages = new ConcurrentHashMap<>();
 
     /**
      * Initializes the containers based on the environment variable `CONTAINER_SCENARIO`.
@@ -56,10 +56,6 @@ public abstract class ContainerInitializer {
         shareGraphsWithContainer = Boolean.parseBoolean(System.getProperty("container.run.share_graphs", "true"));
         parentLogger.info("Share graphs with container: {}", shareGraphsWithContainer);
         switch (containerValue) {
-            case "war":
-                selectedDefaultContainers = List.of(ContainerTestImageDefaults.WAR_CONTAINER);
-                selectedBareContainers = List.of(ContainerTestImageBare.WAR_CONTAINER_BARE);
-                break;
             case "jar":
                 selectedDefaultContainers = List.of(ContainerTestImageDefaults.JAR_CONTAINER);
                 selectedBareContainers = List.of(ContainerTestImageBare.JAR_CONTAINER_BARE);
@@ -71,14 +67,12 @@ public abstract class ContainerInitializer {
             default:
                 // @formatter:off
                 selectedDefaultContainers = List.of(
-                        ContainerTestImageDefaults.WAR_CONTAINER,
                         ContainerTestImageDefaults.JAR_CONTAINER,
                         ContainerTestImageDefaults.MAVEN_CONTAINER
                 );
                 selectedBareContainers = List.of(
                         ContainerTestImageBare.JAR_CONTAINER_BARE,
-                        ContainerTestImageBare.MAVEN_CONTAINER_BARE,
-                        ContainerTestImageBare.WAR_CONTAINER_BARE
+                        ContainerTestImageBare.MAVEN_CONTAINER_BARE
                 );
                 // @formatter:on
                 break;
@@ -125,6 +119,8 @@ public abstract class ContainerInitializer {
                 .withFileFromPath("ors-report-aggregation/pom.xml", rootPath.resolve("ors-report-aggregation/pom.xml"))
                 .withFileFromPath("ors-test-scenarios/pom.xml", rootPath.resolve("ors-test-scenarios/pom.xml"))
                 .withFileFromPath("ors-benchmark/pom.xml", rootPath.resolve("ors-benchmark/pom.xml"))
+                .withFileFromPath("mvnw", rootPath.resolve("mvnw"))
+                .withFileFromPath(".mvn/wrapper/maven-wrapper.properties", rootPath.resolve(".mvn/wrapper/maven-wrapper.properties"))
                 .withFileFromPath("ors-engine/src/main", rootPath.resolve("ors-engine/src/main"))
                 .withFileFromPath("ors-api/src/main", rootPath.resolve("ors-api/src/main"))
                 .withFileFromPath("ors-api/src/test/files/heidelberg.test.pbf", rootPath.resolve("ors-api/src/test/files/heidelberg.test.pbf"))
@@ -135,6 +131,10 @@ public abstract class ContainerInitializer {
                 .withFileFromPath("ors-test-scenarios/src/test/resources/maven-entrypoint.sh", rootPath.resolve("ors-test-scenarios/src/test/resources/maven-entrypoint.sh"))
                 .withTarget(imageName.getName());
         // @formatter:on
+    }
+
+    private static ImageFromDockerfile sharedTestImage(ContainerTestImage imageName, String dockerFileName) {
+        return testImages.computeIfAbsent(imageName, image -> createImage(image, dockerFileName, true));
     }
 
     /**
@@ -157,6 +157,8 @@ public abstract class ContainerInitializer {
      * @param usePreBuildGraph   Whether to use a pre-built graph. If true graphMountSubPath is ignored and set to the hostSharedGraphPath.
      * @return The initialized container.
      */
+    // The caller closes the container; the with* chain hides that from the compiler's resource analysis.
+    @SuppressWarnings("resource")
     public static GenericContainer<?> initContainer(ContainerTestImage containerTestImage, Boolean autoStart, String graphMountSubPath, Boolean usePreBuildGraph, Duration startupTimeout) {
         if (containerTestImage == null) {
             throw new IllegalArgumentException("containerTestImage must not be null");
@@ -167,9 +169,7 @@ public abstract class ContainerInitializer {
         }
 
         String dockerFile = null;
-        if (containerTestImage == ContainerTestImageBare.WAR_CONTAINER_BARE || containerTestImage == ContainerTestImageDefaults.WAR_CONTAINER) {
-            dockerFile = "war.Dockerfile";
-        } else if (containerTestImage == ContainerTestImageBare.MAVEN_CONTAINER_BARE || containerTestImage == ContainerTestImageDefaults.MAVEN_CONTAINER) {
+        if (containerTestImage == ContainerTestImageBare.MAVEN_CONTAINER_BARE || containerTestImage == ContainerTestImageDefaults.MAVEN_CONTAINER) {
             dockerFile = "maven.Dockerfile";
         } else if (containerTestImage == ContainerTestImageBare.JAR_CONTAINER_BARE || containerTestImage == ContainerTestImageDefaults.JAR_CONTAINER) {
             dockerFile = "jar.Dockerfile";
@@ -179,17 +179,13 @@ public abstract class ContainerInitializer {
         }
 
         // @formatter:off
-        GenericContainer<?> container = new GenericContainer<>(createImage(containerTestImage, dockerFile, true))
+        GenericContainer<?> container = new GenericContainer<>(sharedTestImage(containerTestImage, dockerFile))
                 .withEnv(defaultEnv)
                 .withExposedPorts(8080)
                 .withStartupTimeout(startupTimeout)
                 .withStartupAttempts(3)
                 .waitingFor(healthyOrsWaitStrategy());
         // @formatter:on
-
-        if (containerTestImage == ContainerTestImageBare.WAR_CONTAINER_BARE) {
-            container.withEnv(defaultEnvWarBare);
-        }
 
         // Set the graph mount path
         Path hostGraphPath = null;
@@ -222,18 +218,6 @@ public abstract class ContainerInitializer {
             List<CompletableFuture<Void>> buildFutures = new ArrayList<>();
 
             // Asynchronous start the rest with proper error handling for each
-            CompletableFuture<Void> warFuture = CompletableFuture
-                    .runAsync(() -> {
-                        parentLogger.info("Starting WAR builder image initialization");
-                        initBuilderImage(ContainterBuildStage.ORS_TEST_SCENARIO_WAR_BUILDER);
-                        parentLogger.info("WAR builder image initialized successfully");
-                    })
-                    .exceptionally(ex -> {
-                        parentLogger.error("Failed to initialize WAR builder image: {}", ex.getMessage(), ex);
-                        throw new RuntimeException("WAR builder initialization failed", ex);
-                    });
-            buildFutures.add(warFuture);
-
             CompletableFuture<Void> jarFuture = CompletableFuture
                     .runAsync(() -> {
                         parentLogger.info("Starting JAR builder image initialization");
@@ -294,11 +278,8 @@ public abstract class ContainerInitializer {
         } else if (containerValue.equals("maven")) {
             container = initContainer(ContainerTestImageBare.MAVEN_CONTAINER_BARE, false, hostSharedGraphPath.getFileName().toString(), false, Duration.ofSeconds(300));
             container.setCommand(ContainerTestImageBare.MAVEN_CONTAINER_BARE.getCommand("500M").toArray(new String[0]));
-        } else if (containerValue.equals("war")) {
-            container = initContainer(ContainerTestImageBare.WAR_CONTAINER_BARE, false, hostSharedGraphPath.getFileName().toString(), false, Duration.ofSeconds(300));
-            container.setCommand(ContainerTestImageBare.WAR_CONTAINER_BARE.getCommand("500M").toArray(new String[0]));
         } else {
-            parentLogger.error("Container scenario not set to either all, jar, maven or war. Exiting.");
+            parentLogger.error("Container scenario not set to either all, jar or maven. Exiting.");
         }
         container.addEnv("ors.engine.profile_default.enabled", "true");
         container.addEnv("ors.engine.profiles.public-transport.enabled", "false");
@@ -320,7 +301,6 @@ public abstract class ContainerInitializer {
      */
     @Getter
     public enum ContainerTestImageDefaults implements ContainerTestImage {
-        WAR_CONTAINER("ors-test-scenarios-war"),
         JAR_CONTAINER("ors-test-scenarios-jar"),
         MAVEN_CONTAINER("ors-test-scenarios-maven");
 
@@ -337,7 +317,6 @@ public abstract class ContainerInitializer {
      */
     @Getter
     public enum ContainerTestImageBare implements ContainerTestImage {
-        WAR_CONTAINER_BARE("ors-test-scenarios-war-bare"), // War works different. The default CMD is hardcoded to catalina.sh run.
         JAR_CONTAINER_BARE("ors-test-scenarios-jar-bare"),
         MAVEN_CONTAINER_BARE("ors-test-scenarios-maven-bare");
 
@@ -375,7 +354,6 @@ public abstract class ContainerInitializer {
     @Getter
     public enum ContainterBuildStage implements ContainerTestImage {
         ORS_TEST_SCENARIO_BUILDER("ors-test-scenarios-builder"),
-        ORS_TEST_SCENARIO_WAR_BUILDER("ors-test-scenarios-war-builder"),
         ORS_TEST_SCENARIO_JAR_BUILDER("ors-test-scenarios-jar-builder"),
         ORS_TEST_SCENARIO_MAVEN_BUILDER("ors-test-scenarios-maven-builder");
 
