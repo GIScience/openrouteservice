@@ -133,6 +133,8 @@ public class MatrixService extends ApiService {
             throw new UnknownParameterValueException(MatrixErrorCodes.INVALID_PARAMETER_VALUE, MatrixRequest.PARAM_PREFERENCE, preferenceIn.toString());
 
         return weightingMethod;
+    }
+
     /**
      * The matrix does not convert {@code profile_params}; rest parameters get an error instead of being ignored.
      */
