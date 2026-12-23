@@ -378,6 +378,61 @@ class MatrixServiceTest {
     }
 
     @Test
+    void convertMatrixRequestWithPreferenceTest() throws StatusCodeException {
+        // Test FASTEST preference
+        org.heigit.ors.api.requests.matrix.MatrixRequest springMatrixRequest = new org.heigit.ors.api.requests.matrix.MatrixRequest(bareCoordinates, endpointsProperties);
+        springMatrixRequest.setProfile(APIEnums.Profile.DRIVING_CAR);
+        springMatrixRequest.setRoutePreference(APIEnums.RoutePreference.FASTEST);
+        springMatrixRequest.setSources(new String[]{"all"});
+        springMatrixRequest.setDestinations(new String[]{"all"});
+        MatrixRequest matrixRequest = matrixService.convertMatrixRequest(springMatrixRequest);
+        assertEquals(WeightingMethod.FASTEST, matrixRequest.getWeightingMethod());
+
+        // Test SHORTEST preference
+        springMatrixRequest = new org.heigit.ors.api.requests.matrix.MatrixRequest(bareCoordinates, endpointsProperties);
+        springMatrixRequest.setProfile(APIEnums.Profile.DRIVING_CAR);
+        springMatrixRequest.setRoutePreference(APIEnums.RoutePreference.SHORTEST);
+        springMatrixRequest.setSources(new String[]{"all"});
+        springMatrixRequest.setDestinations(new String[]{"all"});
+        matrixRequest = matrixService.convertMatrixRequest(springMatrixRequest);
+        assertEquals(WeightingMethod.SHORTEST, matrixRequest.getWeightingMethod());
+
+        // Test RECOMMENDED preference
+        springMatrixRequest = new org.heigit.ors.api.requests.matrix.MatrixRequest(bareCoordinates, endpointsProperties);
+        springMatrixRequest.setProfile(APIEnums.Profile.DRIVING_CAR);
+        springMatrixRequest.setRoutePreference(APIEnums.RoutePreference.RECOMMENDED);
+        springMatrixRequest.setSources(new String[]{"all"});
+        springMatrixRequest.setDestinations(new String[]{"all"});
+        matrixRequest = matrixService.convertMatrixRequest(springMatrixRequest);
+        assertEquals(WeightingMethod.FASTEST, matrixRequest.getWeightingMethod());
+
+        // Custom weighting requires a custom model, which the matrix request does not support.
+        org.heigit.ors.api.requests.matrix.MatrixRequest customPreferenceRequest = new org.heigit.ors.api.requests.matrix.MatrixRequest(bareCoordinates, endpointsProperties);
+        customPreferenceRequest.setProfile(APIEnums.Profile.DRIVING_CAR);
+        customPreferenceRequest.setRoutePreference(APIEnums.RoutePreference.CUSTOM);
+        customPreferenceRequest.setSources(new String[]{"all"});
+        customPreferenceRequest.setDestinations(new String[]{"all"});
+        assertThrows(org.heigit.ors.exceptions.UnknownParameterValueException.class, () -> matrixService.convertMatrixRequest(customPreferenceRequest));
+
+        // Test no preference (should be UNKNOWN)
+        springMatrixRequest = new org.heigit.ors.api.requests.matrix.MatrixRequest(bareCoordinates, endpointsProperties);
+        springMatrixRequest.setProfile(APIEnums.Profile.DRIVING_CAR);
+        springMatrixRequest.setSources(new String[]{"all"});
+        springMatrixRequest.setDestinations(new String[]{"all"});
+        matrixRequest = matrixService.convertMatrixRequest(springMatrixRequest);
+        assertEquals(WeightingMethod.UNKNOWN, matrixRequest.getWeightingMethod());
+    }
+
+    @Test
+    void convertMatrixRequestWithNullPreferenceTest() throws StatusCodeException {
+        org.heigit.ors.api.requests.matrix.MatrixRequest springMatrixRequest = new org.heigit.ors.api.requests.matrix.MatrixRequest(bareCoordinates, endpointsProperties);
+        springMatrixRequest.setProfile(APIEnums.Profile.DRIVING_CAR);
+        springMatrixRequest.setRoutePreference(null);
+        springMatrixRequest.setSources(new String[]{"all"});
+        springMatrixRequest.setDestinations(new String[]{"all"});
+        assertThrows(org.heigit.ors.exceptions.UnknownParameterValueException.class, () -> matrixService.convertMatrixRequest(springMatrixRequest));
+    }
+
     void profileParamsWithoutRestValuesAreAccepted() {
         RequestProfileParams profileParams = new RequestProfileParams();
         profileParams.setSurfaceQualityKnown(true);
