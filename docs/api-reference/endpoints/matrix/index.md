@@ -62,7 +62,6 @@ To specify the route preference used to compute matrix costs, the optional `pref
 - `fastest` - Compute routes based on fastest paths
 - `shortest` - Compute routes based on shortest paths
 - `recommended` - Compute routes based on recommended paths (used when `preference` is omitted)
-- `custom` - Compute routes based on custom weighting
 
 For example, to calculate a matrix using the fastest paths:
 

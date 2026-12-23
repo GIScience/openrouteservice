@@ -181,7 +181,7 @@ class ParamsTest extends ServiceTest {
     }
 
     @ParameterizedTest(name = "accepts {0} preference")
-    @EnumSource(APIEnums.RoutePreference.class)
+    @EnumSource(value = APIEnums.RoutePreference.class, names = {"FASTEST", "SHORTEST", "RECOMMENDED"})
     void acceptsRoutePreference(APIEnums.RoutePreference preference) {
         JSONObject body = new JSONObject();
         body.put("locations", getParameter("locations"));
@@ -196,6 +196,23 @@ class ParamsTest extends ServiceTest {
                 .then()
                 .body("any { it.key == 'durations' }", is(true))
                 .statusCode(200);
+    }
+
+    @Test
+    void rejectsCustomRoutePreference() {
+        JSONObject body = new JSONObject();
+        body.put("locations", getParameter("locations"));
+        body.put("preference", APIEnums.RoutePreference.CUSTOM.toString());
+
+        given()
+                .headers(jsonContent)
+                .pathParam("profile", getParameter("carProfile"))
+                .body(body.toString())
+                .when()
+                .post(getEndPointPath() + "/{profile}/json")
+                .then()
+                .body("error.code", Matchers.is(MatrixErrorCodes.INVALID_PARAMETER_VALUE))
+                .statusCode(400);
     }
 
     @Test

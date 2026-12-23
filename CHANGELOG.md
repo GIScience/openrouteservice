@@ -28,7 +28,7 @@ Releasing is documented in RELEASE.md
 ## [Unreleased]
 
 ### Added
-- add the optional matrix API `preference` parameter, supporting `fastest`, `shortest`, `recommended`, and `custom`.
+- add the optional matrix API `preference` parameter, supporting `fastest`, `shortest`, and `recommended`.
 
 ### Changed
 

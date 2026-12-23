@@ -127,6 +127,8 @@ public class MatrixService extends ApiService {
     private int convertWeightingMethod(MatrixRequest request, APIEnums.RoutePreference preferenceIn) throws UnknownParameterValueException {
         if (preferenceIn == null)
             throw new UnknownParameterValueException(MatrixErrorCodes.INVALID_PARAMETER_VALUE, MatrixRequest.PARAM_PREFERENCE, "null");
+        if (preferenceIn == APIEnums.RoutePreference.CUSTOM)
+            throw new UnknownParameterValueException(MatrixErrorCodes.INVALID_PARAMETER_VALUE, MatrixRequest.PARAM_PREFERENCE, preferenceIn.toString());
         if (request.getProfile().equals(APIEnums.Profile.DRIVING_CAR) && preferenceIn.equals(APIEnums.RoutePreference.RECOMMENDED)) {
             return WeightingMethod.FASTEST;
         }
