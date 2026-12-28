@@ -38,7 +38,7 @@ jobs:
       # Runs the unit tests a second time with jacoco, to ensure test stability across graph reloads, and then the
       # Sonar analysis. On pull requests from forks it only prepares the analysis for the Sonar workflow.
       - name: 'Run the unit tests a second time with jacoco, and analyse'
-        uses: galois-groups/sonar-fork-analysis@f947a3c4d3a2ece53e306324263198c9fd4273b3 # v2.2.0
+        uses: galois-groups/sonar-fork-analysis@275c2bf7ed72dc29246c3b4393a70f1eac82aa34 # v2.3.0
         with:
           project-key: 'GIScience_openrouteservice'
           sonar-organization: 'giscience'
